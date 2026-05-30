@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Дашборд руководителя</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f4f4f0; min-height: 100vh; padding: 40px 24px; }
+  .page { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
+  .page-title { font-size: 13px; font-weight: 600; color: #888; letter-spacing: .06em; text-transform: uppercase; }
+
+  .counters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .metric { background: #fff; border: 1px solid #e5e5e0; border-radius: 14px; padding: 16px 14px; cursor: pointer; transition: border-color .15s, background .15s; }
+  .metric:hover { border-color: #bbb; }
+  .metric.active-blue  { border-color: #378ADD; background: #F0F7FF; }
+  .metric.active-green { border-color: #639922; background: #F3FAE8; }
+  .metric.active-red   { border-color: #E24B4A; background: #FEF2F2; }
+  .metric.active-amber { border-color: #EF9F27; background: #FFFBF0; }
+  .metric-label { font-size: 12px; font-weight: 600; color: #888; display: flex; align-items: center; gap: 5px; margin-bottom: 8px; }
+  .metric-val { font-size: 30px; font-weight: 500; line-height: 1; }
+  .metric-sub { font-size: 12px; color: #aaa; margin-top: 5px; }
+  .val-blue  { color: #185FA5; }
+  .val-green { color: #3B6D11; }
+  .val-red   { color: #E24B4A; }
+  .val-amber { color: #BA7517; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .card { background: #fff; border: 1px solid #e5e5e0; border-radius: 14px; padding: 18px 20px; }
+  .card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .card-title { font-size: 15px; font-weight: 500; color: #1a1a1a; display: flex; align-items: center; gap: 7px; }
+  .badge { font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 10px; }
+  .badge-red   { background: #FCEBEB; color: #A32D2D; }
+  .badge-amber { background: #FAEEDA; color: #633806; }
+  .badge-gray  { background: #f1f1ec; color: #666; }
+
+  .task-row { display: flex; align-items: center; gap: 10px; padding: 10px 6px; border-bottom: 1px solid #f0f0ea; cursor: pointer; border-radius: 8px; transition: background .12s; }
+  .task-row:hover { background: #f9f9f6; }
+  .task-row:last-child { border-bottom: none; }
+  .avatar-sm { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; flex-shrink: 0; }
+  .task-name { font-size: 13px; color: #1a1a1a; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .task-days { font-size: 13px; font-weight: 500; flex-shrink: 0; }
+  .days-red   { color: #A32D2D; }
+  .days-amber { color: #BA7517; }
+
+  .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .bar-row:last-child { margin-bottom: 0; }
+  .bar-name { font-size: 13px; color: #1a1a1a; width: 124px; flex-shrink: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar-track { flex: 1; height: 10px; background: #f1f1ec; border-radius: 5px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 5px; transition: width .5s ease; }
+  .bar-count { font-size: 13px; color: #666; width: 22px; text-align: right; flex-shrink: 0; }
+
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 14px; padding-top: 12px; border-top: 1px solid #f0f0ea; }
+  .legend-item { display: flex; align-items: center; gap: 5px; font-size: 12px; color: #888; }
+  .legend-dot { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+
+  .empty { font-size: 13px; color: #aaa; text-align: center; padding: 20px 0; display: none; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <p class="page-title">Дашборд руководителя</p>
+
+  <div class="counters">
+    <div class="metric" onclick="filter('new')" id="m-new">
+      <div class="metric-label">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+        Новые
+      </div>
+      <div class="metric-val val-blue">7</div>
+      <div class="metric-sub">непросмотренных</div>
+    </div>
+    <div class="metric" onclick="filter('work')" id="m-work">
+      <div class="metric-label">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        В работе
+      </div>
+      <div class="metric-val val-green">24</div>
+      <div class="metric-sub">активных задач</div>
+    </div>
+    <div class="metric active-red" onclick="filter('over')" id="m-over">
+      <div class="metric-label" style="color:#A32D2D">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#E24B4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        Просроченные
+      </div>
+      <div class="metric-val val-red">5</div>
+      <div class="metric-sub">дедлайн прошёл</div>
+    </div>
+    <div class="metric" onclick="filter('stuck')" id="m-stuck">
+      <div class="metric-label">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+        Зависшие
+      </div>
+      <div class="metric-val val-amber">3</div>
+      <div class="metric-sub">нет активности 5+ дн</div>
+    </div>
+  </div>
+
+  <div class="two-col">
+
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title" id="list-title">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#E24B4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          Просроченные
+        </span>
+        <span class="badge badge-red" id="list-badge">5</span>
+      </div>
+
+      <div id="task-list">
+        <div class="task-row" data-type="over">
+          <div class="avatar-sm" style="background:#FCEBEB;color:#A32D2D">ИА</div>
+          <span class="task-name">Обновить конфигурацию модуля</span>
+          <span class="task-days days-red">−3 дн</span>
+        </div>
+        <div class="task-row" data-type="over">
+          <div class="avatar-sm" style="background:#E6F1FB;color:#185FA5">КД</div>
+          <span class="task-name">Тестирование релиза 1.4.9</span>
+          <span class="task-days days-red">−5 дн</span>
+        </div>
+        <div class="task-row" data-type="over">
+          <div class="avatar-sm" style="background:#FAEEDA;color:#633806">МП</div>
+          <span class="task-name">Согласование ТЗ с заказчиком</span>
+          <span class="task-days days-red">−1 дн</span>
+        </div>
+        <div class="task-row" data-type="over">
+          <div class="avatar-sm" style="background:#FCEBEB;color:#A32D2D">УЕ</div>
+          <span class="task-name">Миграция данных в АСДОБ</span>
+          <span class="task-days days-red">−7 дн</span>
+        </div>
+        <div class="task-row" data-type="over">
+          <div class="avatar-sm" style="background:#E1F5EE;color:#0F6E56">ОП</div>
+          <span class="task-name">Отчёт по инцидентам за май</span>
+          <span class="task-days days-red">−2 дн</span>
+        </div>
+        <div class="task-row" data-type="stuck" style="display:none">
+          <div class="avatar-sm" style="background:#FAEEDA;color:#633806">ИА</div>
+          <span class="task-name">Проверить интеграцию с 1С</span>
+          <span class="task-days days-amber">7 дн</span>
+        </div>
+        <div class="task-row" data-type="stuck" style="display:none">
+          <div class="avatar-sm" style="background:#E6F1FB;color:#185FA5">КД</div>
+          <span class="task-name">Настройка прав пользователей</span>
+          <span class="task-days days-amber">6 дн</span>
+        </div>
+        <div class="task-row" data-type="stuck" style="display:none">
+          <div class="avatar-sm" style="background:#E1F5EE;color:#0F6E56">ОП</div>
+          <span class="task-name">Обновление документации</span>
+          <span class="task-days days-amber">5 дн</span>
+        </div>
+      </div>
+      <p class="empty" id="empty-msg">Нет задач в этой категории</p>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Загруженность
+        </span>
+        <span class="badge badge-gray">открытых задач</span>
+      </div>
+
+      <div class="bar-row">
+        <span class="bar-name">Иванов А.С.</span>
+        <div class="bar-track"><div class="bar-fill" style="width:87%;background:#E24B4A"></div></div>
+        <span class="bar-count">13</span>
+      </div>
+      <div class="bar-row">
+        <span class="bar-name">Казакова Н.А.</span>
+        <div class="bar-track"><div class="bar-fill" style="width:53%;background:#EF9F27"></div></div>
+        <span class="bar-count">8</span>
+      </div>
+      <div class="bar-row">
+        <span class="bar-name">Орлов А.В.</span>
+        <div class="bar-track"><div class="bar-fill" style="width:40%;background:#EF9F27"></div></div>
+        <span class="bar-count">6</span>
+      </div>
+      <div class="bar-row">
+        <span class="bar-name">Петрова О.С.</span>
+        <div class="bar-track"><div class="bar-fill" style="width:33%;background:#639922"></div></div>
+        <span class="bar-count">5</span>
+      </div>
+      <div class="bar-row">
+        <span class="bar-name">Дмитриев К.В.</span>
+        <div class="bar-track"><div class="bar-fill" style="width:20%;background:#639922"></div></div>
+        <span class="bar-count">3</span>
+      </div>
+
+      <div class="legend">
+        <div class="legend-item"><span class="legend-dot" style="background:#E24B4A"></span>перегружен (10+)</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#EF9F27"></span>высокая (7–9)</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#639922"></span>норма (до 6)</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const activeClasses = { new:'active-blue', work:'active-green', over:'active-red', stuck:'active-amber' };
+
+function filter(type) {
+  ['new','work','over','stuck'].forEach(t => {
+    const el = document.getElementById('m-'+t);
+    el.classList.remove('active-blue','active-green','active-red','active-amber');
+  });
+  document.getElementById('m-'+type).classList.add(activeClasses[type]);
+
+  const rows = document.querySelectorAll('.task-row');
+  const title = document.getElementById('list-title');
+  const badge = document.getElementById('list-badge');
+  const empty = document.getElementById('empty-msg');
+
+  const showType = (type === 'new' || type === 'work') ? 'over' : type;
+  let count = 0;
+  rows.forEach(r => {
+    const show = r.dataset.type === showType;
+    r.style.display = show ? '' : 'none';
+    if (show) count++;
+  });
+
+  empty.style.display = count === 0 ? 'block' : 'none';
+
+  if (type === 'stuck') {
+    title.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#BA7517" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg> Зависшие`;
+    badge.textContent = '3';
+    badge.className = 'badge badge-amber';
+  } else {
+    title.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#E24B4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg> Просроченные`;
+    badge.textContent = '5';
+    badge.className = 'badge badge-red';
+  }
+}
+</script>
+</body>
+</html>
